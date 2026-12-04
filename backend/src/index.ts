@@ -3,19 +3,22 @@ import express from "express";
 import cors from "cors";
 import type { Request, Response, NextFunction } from "express";
 import { supabaseAdmin } from "./config/supabase";
+import authRoutes from "./routes/auth";
+import categoryRoutes from "./routes/categories";   // NEW
+import productRoutes from "./routes/products";      // NEW
 
 const app = express();
 
 // ---------- Middleware: runs on every request, in this order ----------
-app.use(cors());          // allow the frontend (another port) to call us
-app.use(express.json());  // turn JSON request bodies into req.body
+app.use(cors());
+app.use(express.json());
 
 // ---------- Routes ----------
 app.get("/api/v1/health", (_req, res) => {
   res.json({ status: "ok", service: "smart-supermarket-api" });
 });
 
-// TEMPORARY: proves the server can reach the database. We remove it before deployment.
+// TEMPORARY: proves the server can reach the database
 app.get("/api/v1/health/db", async (_req, res) => {
   const { error, count } = await supabaseAdmin
     .from("categories")
@@ -28,6 +31,10 @@ app.get("/api/v1/health/db", async (_req, res) => {
   }
   res.json({ status: "ok", categories: count });
 });
+
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/categories", categoryRoutes);      // NEW
+app.use("/api/v1/products", productRoutes);         // NEW
 
 // ---------- Unknown URL -> clean 404 ----------
 app.use((_req, res) => {
