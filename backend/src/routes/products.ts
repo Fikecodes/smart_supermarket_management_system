@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../config/supabase";
 import { requireAuth, requireRole } from "../middleware/auth";
-import { sendError, parseOrFail, idSchema } from "../utils/http";
+import { sendError, parseOrFail, idSchema, money } from "../utils/http";
 
 const router = Router();
 router.use(requireAuth);
@@ -79,13 +79,6 @@ async function fetchProduct(id: string) {
 }
 
 // ---------- validation ----------
-// Money: 0 to 1,000,000 with at most 2 decimals
-const money = z
-  .number()
-  .min(0)
-  .max(1_000_000)
-  .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Use at most 2 decimals");
-
 const base = z.object({
   name: z.string().trim().min(2).max(120),
   categoryId: z.string().uuid().nullable(),
